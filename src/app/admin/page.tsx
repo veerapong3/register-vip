@@ -641,10 +641,10 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="shell summary-page page-enter-content">
+    <div className="shell summary-page admin-dense page-enter-content">
       <div className="admin-topbar">
         <div className="admin-topbar-user">
-          <span className="admin-topbar-label">Admin</span>
+          <span className="admin-topbar-label">Admin · VIP</span>
           <strong>{username || "admin"}</strong>
           <span
             className={`booking-status-chip ${bookingOpen ? "is-open" : "is-closed"}`}
@@ -674,7 +674,7 @@ export default function AdminPage() {
             รีเฟรช
           </button>
           <Link href="/summary" className="btn-ghost">
-            หน้าสรุป
+            สรุป
           </Link>
           <button type="button" className="btn-logout" onClick={onLogout}>
             Logout
@@ -682,17 +682,22 @@ export default function AdminPage() {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-end justify-between gap-3 mt-4">
+      <div className="admin-head">
         <div>
-          <p className="step-kicker">Admin Dashboard</p>
-          <h1 className="step-title">ศูนย์ข้อมูล VIP</h1>
-          <p className="step-desc mb-0">
-            ดูภาพรวม · แก้ไขรายการ · รายโรงเรียน และตรวจสลิป
-          </p>
+          <h1 className="admin-page-title">ศูนย์ข้อมูล VIP</h1>
+          <p className="admin-page-desc">ภาพรวม · โรงเรียน · รายการสั่ง · ตรวจสลิป</p>
         </div>
-        <button type="button" className="btn-logout" onClick={onLogout}>
-          ออกจากระบบ
-        </button>
+        <div className="admin-export-actions">
+          <button type="button" className="btn-export" onClick={exportNames}>
+            ส่งออกรายชื่อ
+          </button>
+          <button type="button" className="btn-export" onClick={exportSchools}>
+            ส่งออกโรงเรียน
+          </button>
+          <button type="button" className="btn-export" onClick={exportSizeSummary}>
+            ส่งออกไซส์
+          </button>
+        </div>
       </div>
 
       <div className="admin-tabs">
@@ -714,56 +719,37 @@ export default function AdminPage() {
         ))}
       </div>
 
-      <div className="admin-export-bar">
-        <p className="admin-export-label">ส่งออกข้อมูล (CSV / เปิดใน Excel ได้)</p>
-        <div className="admin-export-actions">
-          <button type="button" className="btn-export" onClick={exportNames}>
-            ส่งออกรายชื่อผู้สวมใส่
-          </button>
-          <button type="button" className="btn-export" onClick={exportSchools}>
-            ส่งออกสรุปโรงเรียน
-          </button>
-          <button
-            type="button"
-            className="btn-export"
-            onClick={exportSizeSummary}
-          >
-            ส่งออกสรุปไซส์
-          </button>
-        </div>
-      </div>
-
-      {error && <div className="error-box mt-4">{error}</div>}
+      {error && <div className="error-box mt-3">{error}</div>}
 
       {totals && (
-        <div className="summary-kpis">
+        <div className="summary-kpis admin-kpis">
           <div>
             <span>โรงเรียน</span>
             <strong>{totals.schools}</strong>
           </div>
           <div>
             <span>เสื้อทั้งหมด</span>
-            <strong>{totals.shirts} ตัว</strong>
+            <strong>{totals.shirts}</strong>
           </div>
           <div>
             <span>ยอดรวม</span>
-            <strong>{totals.amount.toLocaleString("th-TH")} ฿</strong>
+            <strong>{totals.amount.toLocaleString("th-TH")}</strong>
           </div>
-          <div>
+          <div className="kpi-paid">
             <span>ชำระแล้ว</span>
-            <strong>{totals.paidAmount.toLocaleString("th-TH")} ฿</strong>
+            <strong>{totals.paidAmount.toLocaleString("th-TH")}</strong>
           </div>
-          <div>
+          <div className="kpi-pending">
             <span>รอตรวจ</span>
-            <strong>{totals.pendingSchools} รร.</strong>
+            <strong>{totals.pendingSchools}</strong>
           </div>
           <div>
             <span>มีปัญหา</span>
-            <strong>{totals.issueSchools} รร.</strong>
+            <strong>{totals.issueSchools}</strong>
           </div>
           <div>
             <span>ไม่ต้องชำระ</span>
-            <strong>{totals.freeSchools || 0} รร.</strong>
+            <strong>{totals.freeSchools || 0}</strong>
           </div>
         </div>
       )}
@@ -774,13 +760,10 @@ export default function AdminPage() {
             className={`booking-control-card ${bookingOpen ? "is-open" : "is-closed"}`}
           >
             <div>
-              <h2 className="admin-section-title mb-0">ระบบจองเสื้อ</h2>
+              <h2 className="admin-section-title mb-0">ระบบจอง</h2>
               <p className="admin-meta mb-0">
-                สถานะปัจจุบัน:{" "}
                 <strong>{bookingOpen ? "เปิดจอง" : "ปิดจอง"}</strong>
-                {bookingMessage && !bookingOpen
-                  ? ` · ${bookingMessage}`
-                  : ""}
+                {bookingMessage && !bookingOpen ? ` · ${bookingMessage}` : ""}
               </p>
             </div>
             <div className="booking-control-actions">
@@ -788,7 +771,7 @@ export default function AdminPage() {
                 className="field field-solid"
                 value={bookingMessage}
                 onChange={(e) => setBookingMessage(e.target.value)}
-                placeholder="ข้อความตอนปิดจอง (ถ้ามี)"
+                placeholder="ข้อความตอนปิดจอง"
                 disabled={bookingSaving}
               />
               <button
@@ -798,7 +781,7 @@ export default function AdminPage() {
                 disabled={bookingSaving || loading}
               >
                 {bookingSaving
-                  ? "กำลังบันทึก..."
+                  ? "..."
                   : bookingOpen
                     ? "ปิดจอง"
                     : "เปิดจอง"}
@@ -806,7 +789,7 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <h2 className="admin-section-title mt-8">อนุมัติเร็ว · รอตรวจสอบ</h2>
+          <h2 className="admin-section-title">อนุมัติเร็ว · รอตรวจสอบ</h2>
           <div className="quick-approve-list">
             {pendingSchools.map((school) => {
               const order = registrations.find(
@@ -819,10 +802,7 @@ export default function AdminPage() {
                     <h3>{school.schoolName}</h3>
                     <p>
                       {school.totalQty} ตัว ·{" "}
-                      {school.totalAmount.toLocaleString("th-TH")} บาท
-                      {school.registrationCount
-                        ? ` · ${school.registrationCount} รายการ`
-                        : ""}
+                      {school.totalAmount.toLocaleString("th-TH")} ฿
                     </p>
                     <div className="school-total-sizes">
                       {Object.entries(school.sizes).map(([size, qty]) => (
@@ -840,7 +820,7 @@ export default function AdminPage() {
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        เปิดสลิป
+                        สลิป
                       </a>
                     )}
                     <button
@@ -849,9 +829,7 @@ export default function AdminPage() {
                       disabled={savingId === school.schoolId}
                       onClick={() => quickApprove(school)}
                     >
-                      {savingId === school.schoolId
-                        ? "กำลังอนุมัติ..."
-                        : "อนุมัติชำระแล้ว"}
+                      {savingId === school.schoolId ? "..." : "อนุมัติ"}
                     </button>
                     <button
                       type="button"
@@ -859,76 +837,71 @@ export default function AdminPage() {
                       disabled={savingId === school.schoolId}
                       onClick={() => markNoPayment(school)}
                     >
-                      ไม่ต้องชำระเงิน
+                      ไม่ต้องชำระ
                     </button>
                   </div>
                 </article>
               );
             })}
             {pendingSchools.length === 0 && (
-              <p className="text-[var(--muted)]">ไม่มีรายการรอตรวจสอบ</p>
+              <p className="admin-empty">ไม่มีรายการรอตรวจสอบ</p>
             )}
           </div>
 
-          <h2 className="admin-section-title mt-8">สรุปไซส์ทั้งหมด</h2>
+          <h2 className="admin-section-title">สรุปไซส์</h2>
           <div className="size-guide">
             {SHIRT_SIZES.map((s) =>
               sizeTotals[s.code] ? (
                 <div key={s.code} className="size-pill">
                   <strong>{s.code}</strong>
-                  <span>{sizeTotals[s.code]} ตัว</span>
+                  <span>{sizeTotals[s.code]}</span>
                 </div>
               ) : null,
             )}
           </div>
 
-          <h2 className="admin-section-title mt-8">รายการล่าสุด</h2>
-          <div className="summary-list">
-            {registrations.slice(0, 5).map((r) => {
+          <h2 className="admin-section-title">รายการล่าสุด</h2>
+          <div className="summary-list admin-card-grid">
+            {registrations.slice(0, 6).map((r) => {
               const schoolStatus =
                 schools.find((s) => s.schoolId === r.schoolId)?.paymentStatus ||
                 "รอตรวจสอบ";
               return (
-              <article
-                key={r.registrationId}
-                className={`summary-card admin-card ${cardToneClass(schoolStatus)}`}
-              >
-                <div className="summary-card-head">
-                  <h2>{r.schoolName}</h2>
-                  <strong>
-                    {r.quantity} ตัว · {r.totalAmount.toLocaleString("th-TH")} ฿
-                  </strong>
-                </div>
-                <p className="admin-meta">
-                  {r.registrationId} · {r.timestamp}
-                </p>
-                <p className="admin-meta">
-                  ผู้ประสานงาน {r.contactName} · {r.contactPhone}
-                </p>
-                <div className="admin-card-actions">
-                  <button
-                    type="button"
-                    className="btn-edit"
-                    onClick={() => {
-                      setTab("orders");
-                      openEdit(r);
-                    }}
-                  >
-                    แก้ไขรายการ
-                  </button>
-                  {safeSlipHref(r.slipUrl) && (
-                    <a
-                      className="admin-slip-link"
-                      href={safeSlipHref(r.slipUrl)!}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                <article
+                  key={r.registrationId}
+                  className={`summary-card admin-card admin-card-compact ${cardToneClass(schoolStatus)}`}
+                >
+                  <div className="summary-card-head">
+                    <h2>{r.schoolName}</h2>
+                    <strong>
+                      {r.quantity} · {r.totalAmount.toLocaleString("th-TH")}฿
+                    </strong>
+                  </div>
+                  <p className="admin-meta">{r.contactName}</p>
+                  <div className="admin-card-actions">
+                    <button
+                      type="button"
+                      className="btn-edit"
+                      onClick={() => {
+                        setTab("orders");
+                        openEdit(r);
+                      }}
                     >
-                      เปิดสลิป
-                    </a>
-                  )}
-                </div>
-              </article>
-            );
+                      แก้ไข
+                    </button>
+                    {safeSlipHref(r.slipUrl) && (
+                      <a
+                        className="admin-slip-link"
+                        href={safeSlipHref(r.slipUrl)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        สลิป
+                      </a>
+                    )}
+                  </div>
+                </article>
+              );
             })}
           </div>
         </div>
@@ -963,7 +936,7 @@ export default function AdminPage() {
       )}
 
       {tab === "schools" && (
-        <div className="summary-list">
+        <div className="summary-list admin-card-grid">
           {filteredSchools.map((school) => {
             const draft = drafts[school.schoolId] || {
               status: school.paymentStatus,
@@ -975,7 +948,7 @@ export default function AdminPage() {
             return (
               <article
                 key={school.schoolId}
-                className={`summary-card admin-card ${cardToneClass(school.paymentStatus)}`}
+                className={`summary-card admin-card admin-card-compact ${cardToneClass(school.paymentStatus)}`}
               >
                 <div className="summary-card-head">
                   <h2>{school.schoolName}</h2>
@@ -987,12 +960,9 @@ export default function AdminPage() {
                 </div>
                 <p className="summary-amount">
                   {school.totalQty} ตัว ·{" "}
-                  {school.totalAmount.toLocaleString("th-TH")} บาท
-                  {school.registrationCount
-                    ? ` · ${school.registrationCount} รายการ`
-                    : ""}
+                  {school.totalAmount.toLocaleString("th-TH")} ฿
                 </p>
-                <div className="size-guide mb-3">
+                <div className="size-guide size-guide-compact">
                   {Object.entries(school.sizes).map(([size, qty]) => (
                     <div key={size} className="size-pill">
                       <strong>{size}</strong>
@@ -1002,53 +972,55 @@ export default function AdminPage() {
                 </div>
 
                 {schoolOrders.length > 0 && (
-                  <div className="admin-order-mini">
-                    {schoolOrders.map((o) => (
-                      <div key={o.registrationId}>
-                        <p>
-                          <strong>{o.registrationId}</strong> · {o.quantity} ตัว
-                        </p>
-                        <p className="admin-meta">
-                          {o.contactName} · {o.contactPhone}
-                        </p>
-                        <p className="admin-meta">
-                          {o.people
-                            .map(
-                              (p) =>
-                                `${p.name} ${formatJersey(p.jerseyNumber)} (${p.size})`,
-                            )
-                            .join(" · ")}
-                        </p>
-                        <div className="admin-card-actions">
-                          <button
-                            type="button"
-                            className="btn-edit"
-                            onClick={() => {
-                              setTab("orders");
-                              openEdit(o);
-                            }}
-                          >
-                            แก้ไข
-                          </button>
-                          {safeSlipHref(o.slipUrl) && (
-                            <a
-                              className="admin-slip-link"
-                              href={safeSlipHref(o.slipUrl)!}
-                              target="_blank"
-                              rel="noopener noreferrer"
+                  <details className="admin-fold">
+                    <summary>
+                      รายการสั่ง {schoolOrders.length} รายการ
+                    </summary>
+                    <div className="admin-order-mini">
+                      {schoolOrders.map((o) => (
+                        <div key={o.registrationId}>
+                          <p>
+                            <strong>{o.quantity} ตัว</strong> · {o.contactName}
+                          </p>
+                          <p className="admin-meta">
+                            {o.people
+                              .map(
+                                (p) =>
+                                  `${p.name} ${formatJersey(p.jerseyNumber)} (${p.size})`,
+                              )
+                              .join(" · ")}
+                          </p>
+                          <div className="admin-card-actions">
+                            <button
+                              type="button"
+                              className="btn-edit"
+                              onClick={() => {
+                                setTab("orders");
+                                openEdit(o);
+                              }}
                             >
-                              เปิดสลิป
-                            </a>
-                          )}
+                              แก้ไข
+                            </button>
+                            {safeSlipHref(o.slipUrl) && (
+                              <a
+                                className="admin-slip-link"
+                                href={safeSlipHref(o.slipUrl)!}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                สลิป
+                              </a>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  </details>
                 )}
 
-                <div className="grid-2 mt-4">
-                  <div>
-                    <label className="field-label">สถานะชำระเงิน</label>
+                <details className="admin-fold">
+                  <summary>แก้สถานะชำระเงิน</summary>
+                  <div className="admin-pay-edit">
                     <select
                       className="field field-solid"
                       value={draft.status}
@@ -1067,9 +1039,6 @@ export default function AdminPage() {
                       <option value="ไม่ต้องชำระเงิน">ไม่ต้องชำระเงิน</option>
                       <option value="ไม่ครบ/มีปัญหา">ไม่ครบ/มีปัญหา</option>
                     </select>
-                  </div>
-                  <div>
-                    <label className="field-label">หมายเหตุแอดมิน</label>
                     <input
                       className="field field-solid"
                       value={draft.note}
@@ -1082,86 +1051,80 @@ export default function AdminPage() {
                           },
                         }))
                       }
-                      placeholder="เช่น ตรวจสลิปแล้ว"
+                      placeholder="หมายเหตุ"
                     />
+                    <button
+                      type="button"
+                      className="btn-add"
+                      disabled={savingId === school.schoolId}
+                      onClick={() => saveSchool(school)}
+                    >
+                      {savingId === school.schoolId ? "กำลังบันทึก..." : "บันทึก"}
+                    </button>
                   </div>
-                </div>
-                <button
-                  type="button"
-                  className="btn-add mt-4"
-                  disabled={savingId === school.schoolId}
-                  onClick={() => saveSchool(school)}
-                >
-                  {savingId === school.schoolId
-                    ? "กำลังบันทึก..."
-                    : "บันทึกสถานะ"}
-                </button>
+                </details>
               </article>
             );
           })}
           {filteredSchools.length === 0 && (
-            <p className="text-[var(--muted)]">ไม่พบโรงเรียน</p>
+            <p className="admin-empty">ไม่พบโรงเรียน</p>
           )}
         </div>
       )}
 
       {tab === "orders" && (
-        <div className="summary-list">
+        <div className="summary-list admin-card-grid">
           {filteredOrders.map((r) => {
             const schoolStatus =
               schools.find((s) => s.schoolId === r.schoolId)?.paymentStatus ||
               "รอตรวจสอบ";
             return (
-            <article
-              key={r.registrationId}
-              className={`summary-card admin-card ${cardToneClass(schoolStatus)}`}
-            >
-              <div className="summary-card-head">
-                <h2>{r.schoolName}</h2>
-                <strong>
-                  {r.quantity} ตัว · {r.totalAmount.toLocaleString("th-TH")} ฿
-                </strong>
-              </div>
-              <p className="admin-meta">
-                {r.registrationId} · {r.timestamp}
-              </p>
-              <p className="admin-meta">
-                ผู้ประสานงาน {r.contactName} ·{" "}
-                <a href={`tel:${r.contactPhone}`}>{r.contactPhone}</a>
-              </p>
-              {r.note && <p className="summary-note">หมายเหตุ: {r.note}</p>}
-              <ul className="admin-people">
-                {r.people.map((p, i) => (
-                  <li key={`${r.registrationId}-${i}`}>
-                    {i + 1}. {p.name} · {formatJersey(p.jerseyNumber)} · ไซส์{" "}
-                    {p.size} · {BASE_PRICE} ฿
-                  </li>
-                ))}
-              </ul>
-              <div className="admin-card-actions">
-                <button
-                  type="button"
-                  className="btn-edit"
-                  onClick={() => openEdit(r)}
-                >
-                  แก้ไขรายการ
-                </button>
-                {safeSlipHref(r.slipUrl) && (
-                  <a
-                    className="admin-slip-link"
-                    href={safeSlipHref(r.slipUrl)!}
-                    target="_blank"
-                    rel="noopener noreferrer"
+              <article
+                key={r.registrationId}
+                className={`summary-card admin-card admin-card-compact ${cardToneClass(schoolStatus)}`}
+              >
+                <div className="summary-card-head">
+                  <h2>{r.schoolName}</h2>
+                  <strong>
+                    {r.quantity} · {r.totalAmount.toLocaleString("th-TH")}฿
+                  </strong>
+                </div>
+                <p className="admin-meta">
+                  {r.contactName} ·{" "}
+                  <a href={`tel:${r.contactPhone}`}>{r.contactPhone}</a>
+                </p>
+                <p className="admin-people-inline">
+                  {r.people
+                    .map(
+                      (p) =>
+                        `${p.name} ${formatJersey(p.jerseyNumber)} (${p.size})`,
+                    )
+                    .join(" · ")}
+                </p>
+                <div className="admin-card-actions">
+                  <button
+                    type="button"
+                    className="btn-edit"
+                    onClick={() => openEdit(r)}
                   >
-                    เปิดสลิปใน Drive
-                  </a>
-                )}
-              </div>
-            </article>
+                    แก้ไข
+                  </button>
+                  {safeSlipHref(r.slipUrl) && (
+                    <a
+                      className="admin-slip-link"
+                      href={safeSlipHref(r.slipUrl)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      สลิป
+                    </a>
+                  )}
+                </div>
+              </article>
             );
           })}
           {filteredOrders.length === 0 && (
-            <p className="text-[var(--muted)]">ไม่พบรายการ</p>
+            <p className="admin-empty">ไม่พบรายการ</p>
           )}
         </div>
       )}
