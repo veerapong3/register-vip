@@ -13,7 +13,7 @@ import {
 } from "@/lib/alerts";
 import { downloadCsv, stamp } from "@/lib/exportCsv";
 import { SCHOOLS } from "@/lib/schools";
-import { BASE_PRICE, SHIRT_SIZES } from "@/lib/sizes";
+import { BASE_PRICE, getSize, SHIRT_SIZES } from "@/lib/sizes";
 
 type PaymentStatus =
   | "รอตรวจสอบ"
@@ -253,6 +253,7 @@ export default function AdminPage() {
     const rows: (string | number)[][] = [];
     for (const r of registrations) {
       r.people.forEach((p, i) => {
+        const chest = getSize(p.size)?.chestInches;
         rows.push([
           r.timestamp,
           r.registrationId,
@@ -264,6 +265,7 @@ export default function AdminPage() {
           p.name,
           isNoJersey(p.jerseyNumber) ? "ไม่ใส่เบอร์" : p.jerseyNumber || "",
           p.size,
+          chest ?? "-",
           BASE_PRICE,
           r.slipUrl,
           r.note,
@@ -283,6 +285,7 @@ export default function AdminPage() {
         "ชื่อผู้สวมใส่",
         "เบอร์หลังเสื้อ",
         "ไซส์",
+        "รอบอก (นิ้ว)",
         "ราคา",
         "ลิงก์สลิป",
         "หมายเหตุ",
