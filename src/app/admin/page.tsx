@@ -63,6 +63,21 @@ function formatJersey(value: string) {
   return isNoJersey(value) ? "ไม่ใส่เบอร์" : `#${value.trim()}`;
 }
 
+/** เรียงรายการจองจากใหม่ → เก่า (timestamp เป็นเวลาไทย รูปแบบ YYYY-MM-DDTHH:mm:ss) */
+function sortNewestFirst(list: Registration[]) {
+  return [...list].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+}
+
+function formatTimestamp(ts: string) {
+  const d = new Date(`${ts}+07:00`);
+  if (Number.isNaN(d.getTime())) return ts;
+  return d.toLocaleString("th-TH", {
+    timeZone: "Asia/Bangkok",
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
 type Totals = {
   schools: number;
   shirts: number;
@@ -151,7 +166,9 @@ export default function AdminPage() {
       }
       const list = (data.schools || []) as SchoolSummary[];
       setSchools(list);
-      setRegistrations((data.registrations || []) as Registration[]);
+      setRegistrations(
+        sortNewestFirst((data.registrations || []) as Registration[]),
+      );
       setSizeTotals((data.sizeTotals || {}) as Record<string, number>);
       setTotals(data.totals as Totals);
       if (data.booking) {
@@ -982,6 +999,9 @@ export default function AdminPage() {
                     <div className="admin-order-mini">
                       {schoolOrders.map((o) => (
                         <div key={o.registrationId}>
+                          <p className="admin-meta">
+                            {formatTimestamp(o.timestamp)}
+                          </p>
                           <p>
                             <strong>{o.quantity} ตัว</strong> · {o.contactName}
                           </p>
@@ -1093,6 +1113,9 @@ export default function AdminPage() {
                   </strong>
                 </div>
                 <p className="admin-meta">
+                  {formatTimestamp(r.timestamp)}
+                </p>
+                <p className="admin-meta">
                   {r.contactName} ·{" "}
                   <a href={`tel:${r.contactPhone}`}>{r.contactPhone}</a>
                 </p>
@@ -1141,7 +1164,9 @@ export default function AdminPage() {
                 <h2 className="admin-section-title mb-0">
                   {editing.registrationId}
                 </h2>
-                <p className="admin-meta mb-0">{editing.timestamp}</p>
+                <p className="admin-meta mb-0">
+                  {formatTimestamp(editing.timestamp)}
+                </p>
               </div>
               <button
                 type="button"
